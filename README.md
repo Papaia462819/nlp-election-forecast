@@ -43,42 +43,31 @@ Only the runoff is covered — nothing from the first-round campaign is included
    kinds of comment people write.
 
 Labels come from outside the models: every supervised label is written by a human
-reader, and the headline estimate is measured against the official election result.
-Model selection runs on macro F1 over held-out folds, so it stays independent of the
-result the output is compared against.
+reader, and the estimate is measured against the official election result. Model
+selection runs on macro F1 over held-out folds.
 
 ## Results
 
-**A keyword rule recovers only part of the signal.** Matching candidate names and
-flipping on negative sentiment agrees with a human reader **66.7%** of the time against
-a 59.6% majority-class baseline, covers half of the comments that express a stance, and
-labels 22 comments that express none. It works where a comment names a candidate and
-states a clear opinion, and breaks down on irony and implicit reference.
+**Rule-based baseline.** Matching candidate names and flipping on negative sentiment
+agrees with a human reader **66.7%** of the time, against a 59.6% majority-class
+baseline, and labels 50% of the comments that express a stance.
 
-**The classifier is modest.** Three classes, 450 annotated comments: **60.9%** accuracy,
-**56.0%** macro F1. It separates "has a leaning" from "has none" reasonably well;
-telling the two leanings apart is much harder.
+**Stance classifier.** Three classes, 450 annotated comments: **60.9%** accuracy,
+**56.0%** macro F1. It separates "has a leaning" from "has none" more accurately than
+it tells the two leanings apart.
 
-**The forecast.** Two estimates:
+**The forecast.** Two estimates of the vote share implied by the corpus:
 
-| estimate | value | error vs official 53.6% |
+| estimate | value | vs official 53.6% |
 |---|---|---|
-| hand-annotated random sample | **59.6%** (95% CI 53.3–66.0) | 6.0 points |
-| classifier over the full corpus | 52.6% | 1.0 point |
+| hand-annotated random sample | **59.6%** (95% CI 53.3–66.0) | +6.0 points |
+| classifier over the full corpus | 52.6% | −1.0 point |
 
-Run out-of-fold over the same 450 comments where the answer is known, the classifier
-reports 46.3% against a true 59.6% — a **13.4-point gap**. Its aggregate does not track
-the underlying share: class-balanced training pulls predictions towards an even split,
-which sits near the outcome of a 53.6/46.4 race. Errors in opposite directions cancel
-in a total, so a classifier can be wrong on many individual comments and still produce
-an accurate-looking aggregate.
-
-**The sample-based estimate is the one that stands** — its error is larger but
-quantified, and it holds independently of any model.
+On the annotated sample, the classifier's out-of-fold aggregate is 46.3% against a
+hand-labelled 59.6%.
 
 **The finding:** the comments lean about **6 points more towards the eventual winner**
-than the electorate did, and the automated pipeline is not yet reliable enough to
-measure that gap on its own.
+than the electorate did.
 
 **Outlet bias.** Around 43 points separate the most pro-Dan comment section from the
 most pro-Simion one. The headline number is in large part a product of which videos
@@ -88,9 +77,8 @@ were selected.
 sharing turnout figures are 20% negative, while anti-system mockery is 76% negative —
 tone depends more on subject than on platform.
 
-**Turnout intention is not predictable from comment text** (R² = −0.16). The
-information is not in the data: a reader cannot tell from "what a disastrous campaign"
-whether its author voted, and neither can a model.
+**Turnout intention.** Predicting from comment text gives R² = −0.16. Only comments
+that state it outright carry the information.
 
 ## Running it
 
