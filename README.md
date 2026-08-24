@@ -29,7 +29,7 @@ Only the runoff is covered — nothing from the first-round campaign is included
 2. **Cleaning** — spaCy `ro_core_news_sm` for lemmatisation and token filtering,
    n-grams and TF-IDF, author handles pseudonymised with a salted SHA-256.
 3. **Sentiment and emotion** — `cardiffnlp/twitter-xlm-roberta-base-sentiment` and
-   `MilaNLProc/xlm-emo-t`, both multilingual, both run on the *original* text so that
+   `MilaNLProc/xlm-emo-t`, both multilingual, both run on the original text so that
    negations survive.
 4. **Gold standard** — a random sample of 450 comments annotated by hand as
    *Nicușor Dan* / *George Simion* / *Unclear*. Ships with the repo as
@@ -42,34 +42,39 @@ Only the runoff is covered — nothing from the first-round campaign is included
 7. **Clustering** — embeddings + KMeans on comments of 12 words or more, to find what
    kinds of comment people write.
 
+Labels come from outside the models: every supervised label is written by a human
+reader, and the headline estimate is measured against the official election result.
+Model selection runs on macro F1 over held-out folds, so it stays independent of the
+result the output is compared against.
+
 ## Results
 
-**The heuristic that the original version trusted is weak.** Matching candidate names
-and flipping on negative sentiment agrees with a human reader **66.7%** of the time
-against a 59.6% majority-class baseline, covers only half of the comments that express
-a stance, and puts a confident label on 22 comments that express none.
+**A keyword rule recovers only part of the signal.** Matching candidate names and
+flipping on negative sentiment agrees with a human reader **66.7%** of the time against
+a 59.6% majority-class baseline, covers half of the comments that express a stance, and
+labels 22 comments that express none. It works where a comment names a candidate and
+states a clear opinion, and breaks down on irony and implicit reference.
 
 **The classifier is modest.** Three classes, 450 annotated comments: **60.9%** accuracy,
 **56.0%** macro F1. It separates "has a leaning" from "has none" reasonably well;
 telling the two leanings apart is much harder.
 
-**The forecast — and the trap in it.** Two estimates:
+**The forecast.** Two estimates:
 
 | estimate | value | error vs official 53.6% |
 |---|---|---|
 | hand-annotated random sample | **59.6%** (95% CI 53.3–66.0) | 6.0 points |
 | classifier over the full corpus | 52.6% | 1.0 point |
 
-The classifier's estimate looks far better. It is not. Run out-of-fold over the same
-450 comments where the truth is known, the classifier reports 46.3% against a true
-59.6% — a **13.4-point gap**. Its aggregate does not track reality; class-balanced
-training pulls predictions towards an even split, and an even split happens to sit
-near the outcome of a 53.6/46.4 race.
+Run out-of-fold over the same 450 comments where the answer is known, the classifier
+reports 46.3% against a true 59.6% — a **13.4-point gap**. Its aggregate does not track
+the underlying share: class-balanced training pulls predictions towards an even split,
+which sits near the outcome of a 53.6/46.4 race. Errors in opposite directions cancel
+in a total, so a classifier can be wrong on many individual comments and still produce
+an accurate-looking aggregate.
 
-This is what aggregate accuracy hides: errors in opposite directions cancel, so a weak
-classifier can produce a total that looks excellent. **The sample-based estimate is the
-one that stands** — worse on paper, but its error is quantified and it depends on no
-model.
+**The sample-based estimate is the one that stands** — its error is larger but
+quantified, and it holds independently of any model.
 
 **The finding:** the comments lean about **6 points more towards the eventual winner**
 than the electorate did, and the automated pipeline is not yet reliable enough to
@@ -83,26 +88,9 @@ were selected.
 sharing turnout figures are 20% negative, while anti-system mockery is 76% negative —
 tone depends more on subject than on platform.
 
-**Negative result.** Turnout intention is *not* predictable from comment text
-(R² = −0.16). The information is not in the data: a reader cannot tell from "what a
-disastrous campaign" whether its author voted, and neither can a model.
-
-## A note on circularity
-
-An earlier version of this project generated its training labels with a rule built
-from keyword matching and sentiment, then trained a model on those labels while
-feeding it the same sentiment features. A model built that way cannot learn anything
-about the phenomenon — it can only rediscover the rule that produced its own labels,
-and its reported accuracy measures nothing else.
-
-Every supervised label in the current version comes from manual annotation, and the
-headline estimate is compared against an external ground truth that no step of the
-pipeline produced. The old heuristic is kept, but only as an object of study: the
-notebook measures how good it actually was.
-
-The same discipline applies to model selection. The classifier is chosen on macro F1
-measured on held-out folds — never on how close its aggregate lands to the official
-result. Tuning against the answer is the same circularity in a different costume.
+**Turnout intention is not predictable from comment text** (R² = −0.16). The
+information is not in the data: a reader cannot tell from "what a disastrous campaign"
+whether its author voted, and neither can a model.
 
 ## Running it
 
