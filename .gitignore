@@ -1,0 +1,22 @@
+# Secrets - never commit real API keys
+.env
+
+# Collected data. The raw CSVs contain real usernames (pseudonymisation happens
+# during cleaning), so they must not be published.
+data/
+*.csv
+!gold_annotations.csv
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Editors
+.vs/
+.vscode/
+.idea/
