@@ -16,10 +16,6 @@ election result** and the professional polls of the campaign.
 | Reddit — r/Romania, r/politica, r/WomenRO | 1,729 | 5–26 May 2025 |
 | **Total after cleaning** | **4,901** | runoff only |
 
-Twitter/X is absent: the free API tier only searches the last seven days, so it
-returns nothing relevant for a May 2025 election. The fetching code is kept and
-tested, but the platform contributes no data.
-
 Only the runoff is covered — nothing from the first-round campaign is included.
 
 ## Method
